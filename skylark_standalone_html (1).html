@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operation: Skylark</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(0, 170, 255, 0.18), transparent 32%),
+        radial-gradient(circle at 80% 18%, rgba(102, 68, 255, 0.14), transparent 30%),
+        radial-gradient(circle at 50% 95%, rgba(0, 255, 170, 0.10), transparent 36%),
+        #020814;
+      overflow-x: hidden;
+    }
+
+    @keyframes blink    { 0%,100%{opacity:1} 50%{opacity:0.07} }
+    @keyframes shake    { 0%,100%{transform:translateX(0)} 25%,75%{transform:translateX(-10px)} 50%{transform:translateX(10px)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes defused  { 0%{letter-spacing:0.05em;opacity:0;filter:blur(12px)} 100%{letter-spacing:0.35em;opacity:1;filter:blur(0)} }
+    @keyframes blueglow { 0%,100%{text-shadow:0 0 12px rgba(68,190,255,0.45),0 0 28px rgba(68,190,255,0.16)} 50%{text-shadow:0 0 28px rgba(68,210,255,1),0 0 70px rgba(68,170,255,0.45),0 0 110px rgba(100,70,255,0.22)} }
+    @keyframes flicker  { 0%,100%{opacity:1} 91%{opacity:1} 91.5%{opacity:0.93} 92%{opacity:1} }
+    @keyframes bounce   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+    @keyframes popIn    { 0%{transform:scale(0.3);opacity:0} 65%{transform:scale(1.18)} 100%{transform:scale(1);opacity:1} }
+    @keyframes borderPulse { 0%,100%{box-shadow:0 0 18px rgba(68,170,255,0.18), inset 0 0 18px rgba(68,170,255,0.04)} 50%{box-shadow:0 0 38px rgba(68,190,255,0.34), inset 0 0 24px rgba(68,170,255,0.08)} }
+    @keyframes sweep { from{transform:translateX(-120%) skewX(-18deg)} to{transform:translateX(260%) skewX(-18deg)} }
+
+    .root {
+      min-height: 100vh;
+      font-family: 'Share Tech Mono', monospace;
+      background:
+        linear-gradient(135deg, rgba(0,20,42,0.88), rgba(1,5,14,0.94) 45%, rgba(2,14,28,0.9)),
+        radial-gradient(circle at top center, rgba(68,170,255,0.14), transparent 40%);
+      color: #67c8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 56px;
+      animation: flicker 12s infinite;
+      position: relative;
+      isolation: isolate;
+    }
+    .root::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        linear-gradient(90deg, transparent 49.6%, rgba(68,170,255,0.035) 50%, transparent 50.4%),
+        repeating-linear-gradient(0deg, rgba(68,170,255,0.025) 0px, rgba(68,170,255,0.025) 1px, transparent 1px, transparent 5px);
+      background-size: 72px 72px, auto;
+      pointer-events: none; z-index: 100;
+      mix-blend-mode: screen;
+    }
+    .root::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at 50% 32%, transparent 48%, rgba(0,0,0,0.72) 100%);
+      pointer-events: none; z-index: 100;
+    }
+    .shake { animation: shake 0.45s ease; }
+    .fade-up { animation: fadeUp 0.35s ease; }
+    .pop-in { animation: popIn 0.4s ease both; }
+
+    button, input { font-family: inherit; }
+    button {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    button::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 36%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
+      transform: translateX(-120%) skewX(-18deg);
+      pointer-events: none;
+    }
+    button:hover::after { animation: sweep 0.75s ease; }
+    input { border-radius: 10px; }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .pw { padding: 20px; color: #000; font-family: 'Courier New', monospace; }
+      .pt { font-size: 20px; font-weight: bold; text-align: center; letter-spacing: 4px; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 6px; }
+      .ps { font-size: 10px; text-align: center; color: #666; letter-spacing: 3px; margin-bottom: 18px; }
+      .ptag { text-align: center; font-size: 11px; font-weight: bold; letter-spacing: 5px; border: 2px solid #000; padding: 4px; margin-bottom: 16px; }
+      .pm { border: 1px solid #000; padding: 14px 16px; margin-bottom: 13px; page-break-inside: avoid; }
+      .pmh { font-weight: bold; font-size: 12px; letter-spacing: 2px; border-bottom: 1px dashed #ccc; padding-bottom: 6px; margin-bottom: 9px; display: flex; justify-content: space-between; }
+      .pmc { font-weight: normal; font-size: 10px; color: #666; }
+      .pb { font-size: 10px; color: #555; font-style: italic; margin-bottom: 8px; }
+      .pl { font-size: 11px; line-height: 2; white-space: pre-wrap; }
+      .pa { margin-top: 12px; border-top: 1px solid #ddd; padding-top: 9px; font-size: 11px; }
+      .pbox { display: inline-block; min-width: 130px; height: 24px; border-bottom: 2px solid #000; margin-left: 8px; }
+      .pcode { border: 2px solid #000; padding: 14px; text-align: center; margin-top: 16px; }
+      .pcl { font-weight: bold; font-size: 14px; letter-spacing: 4px; margin-bottom: 12px; }
+      .pcsl { display: flex; justify-content: center; gap: 8px; }
+      .pcs { width: 46px; height: 46px; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+      .pfoot { margin-top: 12px; font-size: 9px; color: #aaa; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const PUZZLES = [
+      {
+        id: 1,
+        codename: "SILENT FOLLOWER",
+        category: "SPY RIDDLE",
+        briefing: "Every spy knows this. It follows you everywhere in daylight — but disappears the moment the lights go out.",
+        lines: ["I follow you everywhere in the sun.", "I copy your every move without making a sound.", "I am always with you, but you cannot touch me.", "I disappear completely when the lights go out.", "Spies are trained to use me for cover.", "", "What am I?"],
+        hint: "Look behind you on a sunny day.",
+        answer: "SHADOW",
+        unlocks: 2,
+      },
+      {
+        id: 2,
+        codename: "THE OPENER",
+        category: "SPY RIDDLE",
+        briefing: "A spy always carries one of these. Without it, the door to the secret vault stays locked forever.",
+        lines: ["I am small, but I hold great power.", "I open doors without knocking.", "Spies carry me to unlock secrets.", "Without me, the mission cannot begin.", "I am made of metal and fit in your pocket.", "", "What am I?"],
+        hint: "It fits into a lock.",
+        answer: "KEY",
+        unlocks: 7,
+      },
+      {
+        id: 3,
+        codename: "SECRET LANGUAGE",
+        category: "SPY RIDDLE",
+        briefing: "Spies use this to send messages that only their allies can understand. You need to crack it to read it.",
+        lines: ["I am a system of secret signals.", "I can be made of numbers, letters, or symbols.", "Enemies cannot read me — only those with the key.", "Every spy mission depends on me.", "This entire game is built around cracking me.", "", "What am I?"],
+        hint: "It's another word for a cipher or secret message system.",
+        answer: "CODE",
+        unlocks: 5,
+      },
+      {
+        id: 4,
+        codename: "THE DISGUISE",
+        category: "SPY RIDDLE",
+        briefing: "A spy in the field must never be recognised. This is what they wear to hide their true face.",
+        lines: ["I hide what is real.", "Spies wear me to change their appearance.", "Actors wear me on stage.", "I cover the face but show the eyes.", "Without me, the disguise is incomplete.", "", "What am I?"],
+        hint: "It covers your face. You might wear one at a costume party.",
+        answer: "MASK",
+        unlocks: 9,
+      },
+      {
+        id: 5,
+        codename: "THE OPERATIVE",
+        category: "SPY RIDDLE",
+        briefing: "This is what every person playing this game is pretending to be. It is the simplest answer of all.",
+        lines: ["I work in secret.", "My real name is classified.", "I gather information for my country.", "I never reveal who I truly work for.", "I am the hero — or the villain — of every spy story.", "", "What am I?"],
+        hint: "You are one, right now, trying to defuse this bomb.",
+        answer: "AGENT",
+        unlocks: 4,
+      },
+    ];
+
+    const TOTAL_TIME = 5 * 60;
+    const C = {
+      pri: "#44aaff",
+      dim: "#226688",
+      dimmer: "#0e3350",
+      bg: "#020a12",
+      card: "rgba(68,170,255,0.018)",
+      border: "#082030",
+      ok: "#44ffaa",
+      red: "#ff4444",
+    };
+
+    let screen = "intro";
+    let puzzleIdx = 0;
+    let unlockedDigits = [];
+    let input = "";
+    let time = TOTAL_TIME;
+    let showHint = false;
+    let status = null;
+    let latestPop = -1;
+    let timerId = null;
+    let introTyped = 0;
+    let introTypingId = null;
+
+    const app = document.getElementById("app");
+    const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    const esc = (s) => String(s).replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
+
+    function setScreen(next) {
+      screen = next;
+      render();
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      if (screen !== "game") return;
+      timerId = setInterval(() => {
+        if (screen !== "game") {
+          clearInterval(timerId);
+          return;
+        }
+        time--;
+        if (time <= 0) {
+          clearInterval(timerId);
+          setScreen("failed");
+        } else {
+          updateGameTimerOnly();
+        }
+      }, 1000);
+    }
+
+    function updateGameTimerOnly() {
+      const timer = document.querySelector("#timer");
+      if (!timer) return;
+      const critical = time < 60;
+      timer.textContent = fmt(time);
+      timer.style.color = critical ? C.red : C.pri;
+      timer.style.textShadow = critical ? "0 0 24px rgba(255,60,60,0.8)" : "0 0 14px rgba(68,170,255,0.4)";
+      timer.style.animation = critical ? "blink 0.7s infinite" : "none";
+    }
+
+    function buttonStyle(type = "main") {
+      if (type === "primary") return `padding:16px;background:transparent;border:2px solid ${C.pri};color:${C.pri};font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;cursor:pointer;box-shadow:0 0 20px rgba(68,170,255,0.1);transition:all 0.2s;`;
+      return `padding:8px 12px;background:transparent;border:1px solid ${C.border};color:${C.dimmer};font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;`;
+    }
+
+    function renderIntro() {
+      const msg = "WELCOME, AGENT. A DEVICE HAS BEEN ARMED. FIVE RIDDLES STAND BETWEEN YOU AND THE DISARM CODE. THEY ARE NOT TOO DIFFICULT — WE BELIEVE IN YOU. ANSWER EACH RIDDLE TO COLLECT ALL FIVE DIGITS. GOOD LUCK.";
+      app.innerHTML = `
+        <div class="root">
+          <div style="max-width:680px;width:100%;margin-top:36px;">
+            <div style="text-align:center;margin-bottom:36px;">
+              <div style="font-size:9px;letter-spacing:6px;color:${C.dimmer};margin-bottom:10px;">★  OPERATION</div>
+              <div style="font-family:'Orbitron',sans-serif;font-size:clamp(24px,5.5vw,44px);font-weight:900;color:${C.pri};letter-spacing:0.18em;animation:blueglow 3s ease infinite;">SKYLARK</div>
+              <div style="margin-top:14px;display:inline-block;padding:4px 20px;border:1px solid ${C.pri};font-size:10px;letter-spacing:4px;color:${C.pri};">★  EASY DIFFICULTY  ★</div>
+            </div>
+            <div style="border:1px solid ${C.border};padding:22px 24px;margin-bottom:24px;background:${C.card};min-height:72px;">
+              <span id="introMsg" style="font-size:13px;line-height:1.9;color:${C.dim};">${esc(msg.slice(0, introTyped))}</span><span style="animation:blink 1s infinite;color:${C.pri};">▋</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+              ${[["⏱","TIME LIMIT","5:00 MINUTES"],["🔐","MODULES","5  ·  EASY"],["🔢","CODE LENGTH","5 DIGITS"],["✍","ANSWERS","SINGLE WORDS"]].map(([ic,lb,vl]) => `
+                <div style="border:1px solid ${C.border};padding:13px 15px;background:${C.card};">
+                  <div style="font-size:9px;letter-spacing:3px;color:${C.dimmer};">${ic}  ${lb}</div>
+                  <div style="font-size:13px;color:${C.pri};margin-top:5px;">${vl}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div style="border:1px solid #082a40;padding:14px 18px;margin-bottom:24px;background:rgba(68,170,255,0.025);">
+              <div style="font-size:9px;letter-spacing:4px;color:#1a5070;margin-bottom:6px;">★  HOW IT WORKS</div>
+              <div style="font-size:12px;color:#226688;line-height:1.8;">Each module is a short spy riddle. Read it carefully and type your answer — it's always a single common word. Get it right and one digit of the disarm code is revealed. No tricks, no specialist knowledge needed. Anyone can do this!</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button id="startBtn" style="flex:2;${buttonStyle("primary")}">★  BEGIN MISSION</button>
+              <button id="printBtn" style="flex:1;padding:16px;background:transparent;border:1px solid ${C.dimmer};color:${C.dim};font-size:11px;letter-spacing:2px;cursor:pointer;">PRINT BRIEFING</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("startBtn").onclick = () => { screen = "game"; render(); startTimer(); };
+      document.getElementById("printBtn").onclick = renderPrint;
+      clearTimeout(introTypingId);
+      if (introTyped < msg.length && screen === "intro") {
+        introTypingId = setTimeout(() => { introTyped++; renderIntro(); }, 20);
+      }
+    }
+
+    function renderPrint() {
+      app.innerHTML = `
+        <div class="pw">
+          <div class="no-print" style="padding:12px 16px;background:#020a14;color:#44aaff;font-family:monospace;margin-bottom:16px;display:flex;align-items:center;gap:16px;">
+            <span>⬛ Print dialog opening…</span>
+            <button id="backBtn" style="padding:5px 14px;background:transparent;border:1px solid #44aaff;color:#44aaff;cursor:pointer;font-family:monospace;">← BACK</button>
+          </div>
+          <div class="pt">OPERATION : SKYLARK</div>
+          <div class="ptag">★  EASY DIFFICULTY  ★</div>
+          <div class="ps">FIELD BRIEFING  ·  AGENT COPY  ·  FOR ALL OPERATIVES</div>
+          <p class="pl" style="padding:10px;border:1px solid #ccc;margin-bottom:14px;color:#444;font-size:10px;">MISSION: A device has been armed. Solve all 5 riddles to collect the 5-digit disarm code. Each riddle's answer is a single word. Get it right and one digit is revealed. Collect all 5 and enter the code. You have 5 minutes — but you won't need that long!</p>
+          ${PUZZLES.map(p => `
+            <div class="pm">
+              <div class="pmh"><span>MODULE ${String(p.id).padStart(2,"0")} · ${p.codename}</span><span class="pmc">[${p.category}]</span></div>
+              <div class="pb">${esc(p.briefing)}</div>
+              ${p.lines.map(l => `<div class="pl">${l ? esc(l) : "&nbsp;"}</div>`).join("")}
+              <div class="pa">ANSWER: <span class="pbox"></span></div>
+            </div>
+          `).join("")}
+          <div class="pcode"><div class="pcl">DISARM CODE</div><div class="pcsl">${[1,2,3,4,5].map(n => `<div class="pcs">DIGIT<br>${n}</div>`).join("")}</div></div>
+          <div class="pfoot">OPERATION: SKYLARK  ·  EASY  ·  GOOD LUCK, AGENT!</div>
+        </div>
+      `;
+      document.getElementById("backBtn").onclick = () => render();
+      setTimeout(() => window.print(), 350);
+    }
+
+    function renderSuccess() {
+      clearInterval(timerId);
+      app.innerHTML = `
+        <div class="root" style="justify-content:center;text-align:center;">
+          <div style="max-width:520px;">
+            <div style="font-family:'Orbitron',sans-serif;font-size:clamp(30px,7vw,52px);font-weight:900;color:${C.ok};animation:defused 1.2s ease forwards;text-shadow:0 0 50px rgba(68,255,170,0.8);margin-bottom:14px;">DEFUSED</div>
+            <div style="font-size:9px;letter-spacing:5px;color:#226644;margin-bottom:16px;">MISSION ACCOMPLISHED</div>
+            <div style="font-size:13px;color:#44aaff;margin-bottom:36px;animation:bounce 1s ease infinite;">★  Well done, Agent!  ★</div>
+            <div style="border:1px solid ${C.ok};padding:26px 32px;margin-bottom:28px;box-shadow:0 0 40px rgba(68,255,170,0.08);">
+              <div style="font-size:9px;letter-spacing:5px;color:#226644;margin-bottom:16px;">DISARM CODE</div>
+              <div style="display:flex;justify-content:center;gap:12px;">
+                ${unlockedDigits.map((d,i) => `<div style="width:clamp(46px,10vw,58px);height:clamp(54px,12vw,68px);border:2px solid ${C.ok};display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:clamp(20px,5vw,28px);font-weight:900;color:${C.ok};background:rgba(68,255,170,0.05);box-shadow:0 0 16px rgba(68,255,170,0.2);animation:fadeUp 0.4s ease ${i*0.12}s both;">${d}</div>`).join("")}
+              </div>
+            </div>
+            <div style="font-size:13px;color:#226644;line-height:1.9;">Time remaining: <span style="color:${C.ok};">${fmt(time)}</span><br>All 5 riddles solved. You are a natural, Agent.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFailed() {
+      clearInterval(timerId);
+      app.innerHTML = `
+        <div class="root" style="justify-content:center;text-align:center;background:#080101;">
+          <div style="max-width:440px;">
+            <div style="font-family:'Orbitron',sans-serif;font-size:clamp(28px,7vw,52px);font-weight:900;color:${C.red};letter-spacing:0.2em;text-shadow:0 0 50px rgba(255,60,60,0.8);margin-bottom:16px;">DETONATED</div>
+            <div style="font-size:9px;letter-spacing:5px;color:#5a1a1a;margin-bottom:24px;">TIME ELAPSED  ·  SO CLOSE!</div>
+            <div style="font-size:13px;color:#5a2020;line-height:1.9;margin-bottom:36px;">Don't worry — every great agent<br>needs a second try. Give it another go!</div>
+            <button id="tryAgain" style="padding:14px 36px;background:transparent;border:2px solid ${C.pri};color:${C.pri};font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:3px;cursor:pointer;">TRY AGAIN</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("tryAgain").onclick = () => location.reload();
+    }
+
+    function handleSubmit() {
+      const val = input.trim().toUpperCase();
+      if (!val) return;
+      const p = PUZZLES[puzzleIdx];
+      if (val === p.answer) {
+        unlockedDigits.push(p.unlocks);
+        latestPop = unlockedDigits.length - 1;
+        status = "ok";
+        renderGame();
+        setTimeout(() => {
+          status = null;
+          input = "";
+          showHint = false;
+          if (puzzleIdx + 1 >= PUZZLES.length) {
+            screen = "success";
+            renderSuccess();
+          } else {
+            puzzleIdx++;
+            renderGame();
+          }
+        }, 1400);
+      } else {
+        status = "err";
+        renderGame();
+        setTimeout(() => { status = null; input = ""; renderGame(); }, 1000);
+      }
+    }
+
+    function renderGame() {
+      const p = PUZZLES[puzzleIdx];
+      const critical = time < 60;
+      app.innerHTML = `
+        <div class="root">
+          <div style="width:100%;max-width:720px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid ${C.border};">
+            <div>
+              <div style="font-size:8px;letter-spacing:5px;color:${C.dimmer};">★  OPERATION</div>
+              <div style="font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:${C.pri};letter-spacing:3px;margin-top:3px;">SKYLARK</div>
+              <div style="font-size:8px;letter-spacing:3px;color:${C.dim};margin-top:2px;">EASY</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:8px;letter-spacing:4px;color:${C.dim};margin-bottom:4px;">TIME REMAINING</div>
+              <div id="timer" style="font-family:'Orbitron',sans-serif;font-size:clamp(24px,5.5vw,42px);font-weight:900;color:${critical ? C.red : C.pri};letter-spacing:0.05em;text-shadow:${critical ? "0 0 24px rgba(255,60,60,0.8)" : "0 0 14px rgba(68,170,255,0.4)"};animation:${critical ? "blink 0.7s infinite" : "none"};">${fmt(time)}</div>
+            </div>
+            <button id="printGame" class="no-print" style="${buttonStyle()}">PRINT</button>
+          </div>
+
+          <div style="width:100%;max-width:720px;display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+            <div style="display:flex;gap:5px;flex:1;">
+              ${PUZZLES.map((_,i) => `<div style="flex:1;height:3px;background:${i < unlockedDigits.length ? C.pri : i === puzzleIdx ? "#88ccff" : C.border};transition:background 0.5s;box-shadow:${i < unlockedDigits.length ? "0 0 6px rgba(68,170,255,0.5)" : "none"};"></div>`).join("")}
+            </div>
+            <div style="font-size:10px;letter-spacing:2px;color:${C.dimmer};white-space:nowrap;">${unlockedDigits.length} / 5</div>
+          </div>
+
+          <div style="width:100%;max-width:720px;margin-bottom:24px;">
+            <div style="font-size:8px;letter-spacing:4px;color:${C.dimmer};text-align:center;margin-bottom:12px;">DISARM CODE  —  EACH RIDDLE UNLOCKS ONE DIGIT</div>
+            <div style="display:flex;justify-content:center;gap:10px;">
+              ${Array.from({length:5}).map((_,i) => {
+                const revealed = i < unlockedDigits.length;
+                const isCurrent = i === unlockedDigits.length;
+                const isLatest = i === latestPop && revealed;
+                return `<div class="${isLatest ? "pop-in" : ""}" style="width:clamp(42px,9vw,58px);height:clamp(50px,11vw,66px);border:1px solid ${revealed ? C.pri : isCurrent ? "#88ccff" : C.border};display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:${revealed ? "clamp(18px,4vw,26px)" : "8px"};font-weight:900;color:${revealed ? C.pri : isCurrent ? "#1a4060" : C.border};background:${revealed ? "rgba(68,170,255,0.06)" : "transparent"};box-shadow:${revealed ? "0 0 16px rgba(68,170,255,0.2)" : "none"};transition:all 0.4s;letter-spacing:${revealed ? "0" : "1px"};">${revealed ? unlockedDigits[i] : isCurrent ? "NEXT" : "—"}</div>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="${status === "err" ? "shake" : "fade-up"}" style="width:100%;max-width:720px;border:1px solid ${status === "ok" ? C.ok : status === "err" ? C.red : C.border};padding:22px 24px;margin-bottom:18px;background:${C.card};box-shadow:${status === "ok" ? "0 0 24px rgba(68,255,170,0.1)" : status === "err" ? "0 0 24px rgba(255,60,60,0.1)" : "none"};transition:border-color 0.25s, box-shadow 0.25s;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid ${C.border};">
+              <div>
+                <div style="font-size:8px;letter-spacing:5px;color:${C.dimmer};margin-bottom:4px;">MODULE  ${String(p.id).padStart(2,"0")}  OF  05  ·  EASY</div>
+                <div style="font-size:15px;letter-spacing:2px;color:${C.pri};">${p.codename}</div>
+              </div>
+              <div style="font-size:8px;letter-spacing:3px;color:${C.dimmer};border:1px solid ${C.border};padding:4px 10px;margin-left:12px;flex-shrink:0;">${p.category}</div>
+            </div>
+            <div style="font-size:12px;color:${C.dim};line-height:1.75;margin-bottom:18px;font-style:italic;">${esc(p.briefing)}</div>
+            <div style="border:1px solid ${C.border};padding:18px 20px;background:#010608;">
+              ${p.lines.map(line => `<div style="font-size:14px;line-height:2.2;font-family:'Share Tech Mono',monospace;white-space:pre-wrap;color:${line === "" ? "transparent" : "#3388cc"};">${line || "&nbsp;"}</div>`).join("")}
+            </div>
+            ${showHint ? `<div style="margin-top:14px;padding:12px 16px;background:rgba(68,170,255,0.04);border:1px solid #0a2840;font-size:12px;color:#5588aa;line-height:1.7;"><span style="font-size:9px;letter-spacing:3px;">HINT ›  </span>${esc(p.hint)}</div>` : ""}
+          </div>
+
+          <div style="width:100%;max-width:720px;display:flex;gap:10px;align-items:stretch;margin-bottom:14px;">
+            <span style="font-size:11px;letter-spacing:1px;color:${C.dimmer};display:flex;align-items:center;white-space:nowrap;">ANSWER:</span>
+            <input id="answerInput" value="${esc(input)}" placeholder="type your answer here…" autofocus style="flex:1;padding:12px 14px;background:transparent;border:1px solid ${status === "ok" ? C.ok : status === "err" ? C.red : C.dim};color:${C.pri};font-family:'Share Tech Mono',monospace;font-size:15px;outline:none;caret-color:${C.pri};" />
+            <button id="confirmBtn" style="padding:0 22px;background:${input.trim() ? "rgba(68,170,255,0.07)" : "transparent"};border:1px solid ${input.trim() ? C.pri : C.border};color:${input.trim() ? C.pri : C.border};font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;cursor:${input.trim() ? "pointer" : "default"};white-space:nowrap;">CONFIRM</button>
+            <button id="hintBtn" style="padding:0 14px;background:transparent;border:1px solid ${showHint ? "#0a2840" : C.border};color:${showHint ? "#5588aa" : C.dimmer};font-size:10px;cursor:pointer;white-space:nowrap;">${showHint ? "HIDE" : "HINT"}</button>
+          </div>
+          ${status === "ok" ? `<div style="font-size:11px;letter-spacing:3px;color:${C.ok};text-align:center;">✓  CORRECT — DIGIT ${p.unlocks} UNLOCKED  ★</div>` : ""}
+          ${status === "err" ? `<div style="font-size:11px;letter-spacing:3px;color:${C.red};text-align:center;">✗  NOT QUITE — GIVE IT ANOTHER TRY!</div>` : ""}
+        </div>
+      `;
+
+      const answerInput = document.getElementById("answerInput");
+      answerInput.focus();
+      answerInput.setSelectionRange(answerInput.value.length, answerInput.value.length);
+      answerInput.addEventListener("input", e => { input = e.target.value; });
+      answerInput.addEventListener("keydown", e => { if (e.key === "Enter" && input.trim()) handleSubmit(); });
+      document.getElementById("confirmBtn").onclick = handleSubmit;
+      document.getElementById("hintBtn").onclick = () => { showHint = !showHint; renderGame(); };
+      document.getElementById("printGame").onclick = renderPrint;
+    }
+
+    function render() {
+      clearTimeout(introTypingId);
+      if (screen === "intro") renderIntro();
+      else if (screen === "game") renderGame();
+      else if (screen === "success") renderSuccess();
+      else if (screen === "failed") renderFailed();
+    }
+
+    render();
+  </script>
+</body>
+</html>
